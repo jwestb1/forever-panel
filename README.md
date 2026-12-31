@@ -6,7 +6,7 @@
 
 **Run your WoW Forever server from a web page.**
 
-Start and stop it, change rates while people play, add accounts, watch live graphs, and install ForeverCore updates with one button.
+Start and stop it, change rates while people play, add accounts, watch live graphs, and install ForeverCore updates with one button. This is intended for someone running a small WoW server at home for easy updates and maintenance.
 
 [Quick start](#quick-start) · [What it does](#what-it-does) · [Troubleshooting](#troubleshooting) · [Security](#security)
 
@@ -44,7 +44,7 @@ The installer looks for your server and then asks a few questions. Pressing Ente
 At the end it checks every part and prints the address to open:
 
 ```text
-Forever Panel is ready:  http://192.168.1.20:8090/
+Forever Panel is ready:  http://192.168.1.XX:8090/ your server ip and default port.
 ```
 
 If a check fails, the line below it says how to fix it. You can run the installer again at any time; it keeps your settings and password.
@@ -129,7 +129,7 @@ sudo ./install.sh
 **Change the address or port:**
 
 ```bash
-sudo ./install.sh --bind 192.168.1.20 --port 8090
+sudo ./install.sh --bind 192.168.1.XX --port 8090
 ```
 
 `./install.sh --help` lists the other options, including the ones for installing without questions.
