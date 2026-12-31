@@ -1,0 +1,9 @@
+panel.json
+metrics.db*
+update-*.json
+*.log
+backups/
+__pycache__/
+*.pem
+*.key
+.env*

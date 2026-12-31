@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forever Panel</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/icon.svg">
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <form id="loginForm" class="card login-card">
+    <h1><img src="/static/icon.svg" alt=""> Forever Panel</h1>
+    <label>Password <input type="password" id="loginPass" autocomplete="current-password" autofocus></label>
+    <button type="submit" class="primary">Sign in</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="brand"><img src="/static/icon.svg" alt=""> Forever Panel</div>
+    <nav id="tabs">
+      <button data-tab="dash" class="on">Dashboard</button>
+      <button data-tab="players">Players</button>
+      <button data-tab="accounts">Accounts</button>
+      <button data-tab="settings">Rates &amp; settings</button>
+      <button data-tab="bots">Bots</button>
+      <button data-tab="console">Console</button>
+      <button data-tab="logs">Logs</button>
+      <button data-tab="updates">Updates <span id="updBadge" class="tag ok hidden"></span></button>
+    </nav>
+    <button id="logout" class="ghost">Sign out</button>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="tab-dash" class="tab">
+      <div class="grid services">
+        <div class="card svc" id="svc-world">
+          <div class="svc-head"><span class="dot"></span><h2>World server</h2></div>
+          <div class="svc-meta"></div>
+          <div class="btns">
+            <button data-svc="world" data-act="start">Start</button>
+            <button data-svc="world" data-act="restart">Restart</button>
+            <button data-svc="world" data-act="stop" class="danger">Stop</button>
+          </div>
+          <div class="btns small">
+            <label>Countdown <select id="restartDelay">
+              <option value="0">none</option><option value="30">30 s</option><option value="60">1 min</option>
+              <option value="300">5 min</option><option value="900">15 min</option></select></label>
+            <span class="hint">Players see an in-game countdown</span>
+          </div>
+        </div>
+        <div class="card svc" id="svc-bnet">
+          <div class="svc-head"><span class="dot"></span><h2>Login server</h2></div>
+          <div class="svc-meta"></div>
+          <div class="btns">
+            <button data-svc="bnet" data-act="start">Start</button>
+            <button data-svc="bnet" data-act="restart">Restart</button>
+            <button data-svc="bnet" data-act="stop" class="danger">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid tiles" id="tiles"></div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>History</h2>
+          <div class="seg" id="range">
+            <button data-h="1" class="on">1 h</button><button data-h="6">6 h</button>
+            <button data-h="24">24 h</button><button data-h="168">7 d</button>
+          </div>
+        </div>
+        <div class="grid charts">
+          <div><h3>Online</h3><div class="chart" id="ch-online"></div></div>
+          <div><h3>World lag (ms)</h3><div class="chart" id="ch-lag"></div></div>
+          <div><h3>CPU (%)</h3><div class="chart" id="ch-cpu"></div></div>
+          <div><h3>Memory</h3><div class="chart" id="ch-mem"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Message all players</h2>
+        <form id="announceForm" class="row">
+          <input id="announceText" maxlength="250" placeholder="Server restarting soon…" class="grow">
+          <select id="announceKind"><option value="announce">Chat announcement</option><option value="notify">Screen notice</option></select>
+          <button class="primary">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PLAYERS -->
+    <section id="tab-players" class="tab hidden">
+      <div class="card">
+        <div class="row between">
+          <h2>Online now</h2>
+          <label class="check"><input type="checkbox" id="showBots"> Show bots</label>
+        </div>
+        <table class="tbl" id="playersTbl"></table>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS -->
+    <section id="tab-accounts" class="tab hidden">
+      <div class="card">
+        <h2>New account</h2>
+        <form id="newAcc" class="row wrap">
+          <label>Login (email style)<input id="naEmail" placeholder="friend@forever" required></label>
+          <label>Password<input id="naPass" type="text" placeholder="6–16 characters" required></label>
+          <label>GM level<select id="naGm"><option value="0">0 – player</option><option value="1">1 – moderator</option>
+            <option value="2">2 – game master</option><option value="3">3 – admin</option></select></label>
+          <button class="primary">Create</button>
+        </form>
+        <p class="hint">The login does not need to be a real email; it is what they type in the launcher. Passwords are 16 characters at most.</p>
+      </div>
+      <div class="card">
+        <h2>Accounts</h2>
+        <table class="tbl" id="accTbl"></table>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab hidden">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h2>Rates &amp; settings</h2>
+            <p class="hint">Changes are saved to <code>worldserver.conf.d/zz-9-local.conf</code> and applied at once with
+              <code>.reload config</code>. Ones marked <span class="tag warn">restart</span> only apply after a world server restart.</p>
+          </div>
+          <div class="row">
+            <div class="seg" id="presets">
+              <button data-preset="1">Blizzlike 1×</button><button data-preset="2">2×</button>
+              <button data-preset="5">5×</button><button data-preset="10">10×</button>
+            </div>
+            <button id="saveSettings" class="primary" disabled>Save &amp; apply</button>
+          </div>
+        </div>
+        <div id="settingsBox"></div>
+      </div>
+    </section>
+
+    <!-- BOTS -->
+    <section id="tab-bots" class="tab hidden">
+      <div class="card">
+        <h2>World bots</h2>
+        <p id="botPop" class="mono"></p>
+        <div class="row wrap">
+          <div class="seg big" id="botSize">
+            <button data-size="Off">Off</button><button data-size="Low">Low</button>
+            <button data-size="Normal">Normal</button><button data-size="High">High</button>
+          </div>
+          <label class="check"><input type="checkbox" id="botPersist" checked> Keep after restart</label>
+        </div>
+        <p class="hint">Applies right away. Low/Normal/High set how many bots log in near players; Off removes the wandering world bots
+          (your own bots, dungeon finder and battleground bots still work).</p>
+      </div>
+      <div class="card">
+        <h2>Bots online</h2>
+        <div class="chart tall" id="ch-bots"></div>
+      </div>
+    </section>
+
+    <!-- CONSOLE -->
+    <section id="tab-console" class="tab hidden">
+      <div class="card">
+        <h2>Server console</h2>
+        <pre id="consoleOut" class="term"></pre>
+        <form id="consoleForm" class="row">
+          <span class="prompt">TC&gt;</span>
+          <input id="consoleIn" class="grow mono" placeholder="server info   (any GM/console command; the leading dot is optional)" autocomplete="off">
+          <button class="primary">Run</button>
+        </form>
+        <div class="row wrap quick">
+          <button data-cmd="server info">server info</button>
+          <button data-cmd="bot population">bot population</button>
+          <button data-cmd="account onlinelist">online list</button>
+          <button data-cmd="reload config">reload config</button>
+          <button data-cmd="saveall">save all</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section id="tab-logs" class="tab hidden">
+      <div class="card">
+        <div class="row between">
+          <div class="seg" id="logPick">
+            <button data-log="Server" class="on">Server</button><button data-log="Playerbot">Bots</button>
+            <button data-log="GM">GM</button><button data-log="DBErrors">DB errors</button><button data-log="Bnet">Login</button>
+          </div>
+          <div class="row">
+            <input id="logFilter" placeholder="Filter…">
+            <label class="check"><input type="checkbox" id="logFollow" checked> Follow</label>
+          </div>
+        </div>
+        <pre id="logOut" class="term tall"></pre>
+      </div>
+    </section>
+
+    <!-- UPDATES -->
+    <section id="tab-updates" class="tab hidden">
+      <div class="grid services">
+        <div class="card">
+          <div class="row between">
+            <h2>ForeverCore version</h2>
+            <span id="updStatus" class="tag"></span>
+          </div>
+          <div id="updVersions" class="kv"></div>
+          <p id="updChecked" class="hint"></p>
+          <div class="btns" style="margin-top:12px">
+            <button id="updCheck">Check now</button>
+            <button id="updInstall" class="primary" disabled>Install update</button>
+            <button id="updRollback" class="danger" disabled>Roll back</button>
+            <label class="inline">Countdown <select id="updDelay">
+              <option value="0">none</option><option value="60" selected>1 min</option>
+              <option value="300">5 min</option><option value="900">15 min</option></select></label>
+          </div>
+          <p class="hint">Install backs up all four databases to <code id="updBackupDir"></code>, merges the upstream <code id="updBranch"></code> branch
+            into your build (your local patches stay), compiles while the game keeps running, then warns players, restarts and
+            checks the new version starts. If it doesn't, the previous version is put back automatically.</p>
+        </div>
+        <div class="card">
+          <h2>Schedule</h2>
+          <div class="srow"><div class="name">Check for updates every week<small>runs a git fetch, changes nothing</small></div>
+            <label class="switch"><input type="checkbox" id="updAuto"><span></span></label></div>
+          <div class="srow"><div class="name">When</div>
+            <div class="row"><select id="updDay">
+              <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+              <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option>
+              <option value="6">Sunday</option></select>
+              <select id="updHour"></select></div></div>
+          <div class="srow"><div class="name">Also install automatically<small>only when the update merges cleanly</small></div>
+            <label class="switch"><input type="checkbox" id="updAutoInstall"><span></span></label></div>
+          <div class="srow"><div class="name">Countdown for automatic installs</div>
+            <select id="updAutoDelay"><option value="60">1 min</option><option value="300">5 min</option>
+              <option value="900">15 min</option><option value="1800">30 min</option></select></div>
+          <p id="updNext" class="hint"></p>
+          <div class="btns"><button id="updSaveCfg" class="primary">Save schedule</button></div>
+        </div>
+      </div>
+
+      <div class="card" id="updJobCard">
+        <div class="row between">
+          <h2>Update progress</h2>
+          <span id="updPhase" class="tag"></span>
+        </div>
+        <ol id="updSteps" class="steps"></ol>
+        <pre id="updLog" class="term"></pre>
+      </div>
+
+      <div class="card">
+        <h2>What's new upstream</h2>
+        <div id="updConflicts"></div>
+        <table class="tbl" id="updCommits"></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+<div id="tip" class="tip hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
